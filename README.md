@@ -6,6 +6,15 @@ It is **not** a censorship-circumvention tool. It does not hide that you are run
 
 A domain name is optional. Without one, the server uses a self-signed TLS certificate and the client pins it. With one, Caddy fronts the server with a Let's Encrypt certificate, which gets through more networks.
 
+## Screenshots
+
+| Client (Windows and Linux desktop) | Server panel (web, also a desktop app and a TUI) |
+|---|---|
+| ![The client while connected: exit IP, route taken, kill switch, live traffic](docs/images/client-connected.png) | ![The server panel overview: clients online, traffic, service, network and TLS](docs/images/panel-overview.png) |
+
+The screenshots come from the real interface with demo data (documentation
+addresses, made-up client names).
+
 ## What it gets through
 
 What a network does to your traffic decides whether OutWarp works there:
@@ -38,6 +47,8 @@ Client and server can run on different operating systems.
 - **TCP inside TCP**: WireGuard rides a TCP connection, so on a lossy link one lost packet stalls everything behind it. It is slower than plain WireGuard over UDP wherever UDP is allowed.
 - **Windows standard users**: the client app runs elevated (it installs the tunnel service). If a user without administrator rights elevates with another account's credentials, the app runs as that account, so settings, profiles and the start-at-logon task belong to the administrator, not to the standard user. Run it from an administrator account.
 - **One tunnel at a time** per client, and no split tunnelling yet.
+- **No mobile client** (Android, iOS): out of scope. The client runs on Windows and Linux desktops.
+- **IPv4 only** inside the tunnel.
 - **The server needs one public TCP port** reachable from the internet (a VPS, or port forwarding at home). CGNAT on the server side does not work.
 
 ## Quick start
@@ -62,6 +73,24 @@ the client.
 
 Everything the client needs is inside that one file; there are no other ports to
 open and nothing to type.
+
+## How it compares
+
+OutWarp has one job: a **standard WireGuard tunnel to your own server, over a
+single TCP port**, for networks that drop UDP. Other tools solve neighbouring
+problems and may suit you better:
+
+| If you want… | Look at | Why / how OutWarp differs |
+|---|---|---|
+| A VPN that just works where UDP is open | Plain WireGuard, [wg-easy](https://github.com/wg-easy/wg-easy) | Faster (no TCP inside TCP), free license, QR codes for phones. They do not work when UDP is blocked. |
+| A mesh of devices, SSO, apps on every platform including phones | [Tailscale](https://tailscale.com/), [Headscale](https://github.com/juanfont/headscale), [NetBird](https://netbird.io/) | They also fall back to a relay over HTTPS when UDP is blocked. They need a coordination server or account and their own client; OutWarp has no coordination server and no accounts, one container, and plain WireGuard. |
+| Obfuscation against DPI, mobile apps | [Amnezia](https://amnezia.org/) | Aimed at censorship. OutWarp is not (see [What it gets through](#what-it-gets-through)). |
+| The same transport, built by hand | WireGuard + [wstunnel](https://github.com/erebe/wstunnel) | OutWarp is that plus enrolment with one-time tokens, automatic bypass routes, kill switch, a panel and signed updates. |
+
+Pick OutWarp when UDP is blocked, you run your own server, and the devices are
+Windows or Linux desktops. Otherwise one of the tools above is probably a better
+fit. OutWarp is *source-available* under a noncommercial license, not open
+source: see the [FAQ](docs/FAQ.md#license).
 
 ## Components
 
@@ -257,6 +286,9 @@ Wi-Fi, CGNAT, a firewall that allows 443/tcp. It is *not* enough against a
 network that inspects the TLS handshake, because no self-signed certificate has a
 chain to validate. That is what the domain branch is for.
 
+Already running nginx, Traefik or Nginx Proxy Manager on 443? See
+[`docs/REVERSE-PROXY.md`](docs/REVERSE-PROXY.md).
+
 Both branches carry the same WireGuard tunnel with the same end-to-end
 encryption; the difference is only in how much the transport blends in.
 
@@ -293,6 +325,9 @@ token valid for 15 minutes** instead. Consequences worth knowing:
 
 ## Updating and uninstalling
 
+Back up the server's config directory before upgrading or moving it:
+[`docs/BACKUP.md`](docs/BACKUP.md).
+
 | | Update | Remove |
 |---|---|---|
 | Windows (client or server) | The app offers new stable releases and verifies their signature, or run the new installer over the old one | *Settings → Apps → OutWarp* |
@@ -317,6 +352,9 @@ Moving from 0.x to 1.0: [`docs/UPGRADE-1.0.md`](docs/UPGRADE-1.0.md).
 ## Documentation
 
 - [`deploy/README.md`](deploy/README.md): Docker Compose, Windows with Docker Desktop, Kubernetes.
+- [`docs/REVERSE-PROXY.md`](docs/REVERSE-PROXY.md): running behind Caddy, nginx, Traefik or Nginx Proxy Manager.
+- [`docs/BACKUP.md`](docs/BACKUP.md): what to back up, restoring and moving the server.
+- [`docs/FAQ.md`](docs/FAQ.md): license, privacy, DNS filters, phones.
 - [`docs/UPGRADE-1.0.md`](docs/UPGRADE-1.0.md): upgrading from 0.x.
 - [`docs/RELEASE_SIGNING.md`](docs/RELEASE_SIGNING.md): how releases are signed and verified.
 - [`docs/contracts/`](docs/contracts/): the frozen formats and commands.
@@ -332,5 +370,8 @@ see [LICENSE](LICENSE) for details. Free for personal, educational and other
 noncommercial use; commercial use requires a separate agreement with the author.
 Third-party components OutWarp bundles or depends on keep their own licenses —
 see [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+
+In short: personal use, a homelab, schools and charities are fine; selling it or
+running it for a business is not. Details in the [FAQ](docs/FAQ.md#license).
 
 WireGuard is a registered trademark of Jason A. Donenfeld. wstunnel is licensed under BSD-3-Clause.
