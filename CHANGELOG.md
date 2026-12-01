@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- README: screenshots of the client and the server panel, a comparison with WireGuard/wg-easy, Tailscale/Headscale/NetBird, Amnezia and a hand-made wstunnel setup, a short license summary, and the mobile and IPv4 limitations.
+- New guides: `docs/FAQ.md` (license, privacy, DNS filters), `docs/BACKUP.md` (what to back up, restore, moving the server) and `docs/REVERSE-PROXY.md` (existing Caddy, plus untested nginx, Traefik and Nginx Proxy Manager snippets).
+
 ### Changed
 - **Container image tags**: `ghcr.io/…/outwarp-server:latest` is now the newest *stable* release only. Pushes to `main` publish `main` (not `latest`), and pre-releases such as `1.0.0rc2` publish just their own version tag. `deploy/docker/compose.yml` keeps defaulting to `latest`, which now means the last stable release. The Kubernetes manifests still use `:main`.
 
