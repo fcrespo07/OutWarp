@@ -40,6 +40,38 @@ Client and server can run on different operating systems.
 - **One tunnel at a time** per client, and no split tunnelling yet.
 - **The server needs one public TCP port** reachable from the internet (a VPS, or port forwarding at home). CGNAT on the server side does not work.
 
+## Quick start
+
+The shortest path from nothing to a working tunnel. You need a server with one
+public TCP port (a VPS or a home machine with port forwarding) and a device for
+the client.
+
+1. **Install the server** where the port is reachable: `install.sh` on Linux,
+   the Windows installer, or the Docker image ([Docker / Kubernetes](#docker--kubernetes-server-only)).
+   On Linux run `sudo outwarp-server setup` and answer the wizard; with Docker,
+   set `OUTWARP_ENDPOINT` in `.env` and `docker compose up -d`.
+2. **Create a profile for the client**: `outwarp-server add-client laptop`
+   (or the *Clients* screen of the panel). It writes `laptop.owcfg`, valid for
+   15 minutes, containing a one-time enrolment token, not a private key.
+3. **Install the client** on the device that needs the tunnel and import the
+   file: `outwarp import laptop.owcfg` (on Windows, drop it on the app or use
+   *Import*). The client generates its own key and registers it through the
+   tunnel port.
+4. **Connect**: press *Connect* in the app, or `outwarp connect`. `outwarp status`
+   and `outwarp doctor` tell you what is wrong if it does not come up.
+
+Everything the client needs is inside that one file; there are no other ports to
+open and nothing to type.
+
+## Components
+
+| Piece | What it is | Where to read more |
+|---|---|---|
+| Client | Tray app with a window (Windows, Linux desktop), a terminal UI and a headless CLI. One active profile at a time. | [Linux client at a glance](#linux-client-at-a-glance) |
+| Server | wstunnel + WireGuard behind one public port, with CLI, TUI, desktop GUI and a web panel. | [Server commands](#server-commands) |
+| `.owcfg` | A profile for one client: endpoint, certificate pin or CA mode, routing, one-time enrolment token. Treat it as sensitive until redeemed. | [Client profiles](#client-profiles-are-not-permanent-credentials) |
+| Updates | Releases are signed with minisign; the in-app updaters refuse unsigned ones. | [`docs/RELEASE_SIGNING.md`](docs/RELEASE_SIGNING.md) |
+
 ---
 
 ## Installation
@@ -110,6 +142,19 @@ docker compose logs outwarp-panel     # the panel's admin token, printed once
 # Kubernetes: edit deploy/kubernetes/configmap.yaml then:
 kubectl apply -k deploy/kubernetes/
 ```
+
+### Image tags
+
+| Tag | Meaning |
+|---|---|
+| `latest` | The newest **stable** release. Never a release candidate, never `main`. |
+| `1.2.3` / `1.2` | An exact stable release / the newest patch of a stable minor. |
+| `1.0.0rc2` | A pre-release, available only by its exact name. |
+| `main` | Development: rebuilt on every push to the main branch. |
+
+Use an exact version in production and update on your own schedule. The
+Compose file defaults to `latest`; set `OUTWARP_IMAGE_TAG` in `.env` to pin one.
+The bundled Kubernetes manifests follow `main` on purpose (see the guide).
 
 Full guide — Docker Compose, Windows with Docker Desktop, Kubernetes (k3s and
 upstream), Pi 5 specifics, image tagging policy, troubleshooting — lives in
@@ -245,6 +290,38 @@ token valid for 15 minutes** instead. Consequences worth knowing:
 | A VPS or server with a public port open (default: 443) | Required for the server role |
 | Caddy | Only for the domain branch; the wizard writes its configuration and tells you how to install it |
 | A domain name | Optional, but the only way to work on networks that inspect TLS |
+
+## Updating and uninstalling
+
+| | Update | Remove |
+|---|---|---|
+| Windows (client or server) | The app offers new stable releases and verifies their signature, or run the new installer over the old one | *Settings → Apps → OutWarp* |
+| Linux client | `sudo outwarp update` | `outwarp uninstall` |
+| Linux server | `sudo outwarp-server update` | `sudo outwarp-server uninstall` |
+| Docker Compose | `docker compose pull && docker compose up -d` (data lives in the `outwarp-data` volume) | `docker compose down` (add `-v` to delete the data too) |
+
+Updaters only follow stable releases; a release candidate is installed by hand.
+Moving from 0.x to 1.0: [`docs/UPGRADE-1.0.md`](docs/UPGRADE-1.0.md).
+
+## When something does not work
+
+- `outwarp doctor` / `outwarp-server doctor` check binaries, services, ports,
+  forwarding, NAT and the GUI/tray pieces, and say how to fix what they find.
+- `outwarp logs --follow` shows the client log; in the app, *Registro* does.
+- Enrolment says the token was used or expired: ask for a new `.owcfg`.
+- It connects at home but not on another network: see
+  [What it gets through](#what-it-gets-through); a domain with Caddy is the
+  fix for networks that inspect certificates.
+- Docker server: [troubleshooting table](deploy/README.md#troubleshooting).
+
+## Documentation
+
+- [`deploy/README.md`](deploy/README.md): Docker Compose, Windows with Docker Desktop, Kubernetes.
+- [`docs/UPGRADE-1.0.md`](docs/UPGRADE-1.0.md): upgrading from 0.x.
+- [`docs/RELEASE_SIGNING.md`](docs/RELEASE_SIGNING.md): how releases are signed and verified.
+- [`docs/contracts/`](docs/contracts/): the frozen formats and commands.
+- [`CHANGELOG.md`](CHANGELOG.md), [`ROADMAP.md`](ROADMAP.md), [`KNOWN_BUGS.md`](KNOWN_BUGS.md).
+- [`SECURITY.md`](SECURITY.md): how to report a vulnerability (privately, not in an issue).
 
 ---
 

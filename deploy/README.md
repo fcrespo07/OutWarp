@@ -8,7 +8,7 @@ paths instead:
   home server, or **a Windows PC with Docker Desktop** (the recommended way to
   run the server on Windows).
 - **Kubernetes (k3s / k8s)** — clusters with persistent storage and the rolling
-  `ghcr.io/fcrespo07/outwarp-server:main` image.
+  `ghcr.io/fcrespo07/outwarp-server:main` image (the development branch).
 
 The image is public: `docker pull ghcr.io/fcrespo07/outwarp-server:latest`
 works without logging in to GitHub.
@@ -43,10 +43,16 @@ In every scenario you need:
 The published image lives at:
 
 ```
-ghcr.io/fcrespo07/outwarp-server:latest    # rolling, follows main
-ghcr.io/fcrespo07/outwarp-server:0.17.0    # pinned to a release tag
-ghcr.io/fcrespo07/outwarp-server:main      # alias of latest while main is default branch
+ghcr.io/fcrespo07/outwarp-server:latest    # newest stable release
+ghcr.io/fcrespo07/outwarp-server:0.20.2    # pinned to an exact release
+ghcr.io/fcrespo07/outwarp-server:0.20      # newest patch of a stable minor
+ghcr.io/fcrespo07/outwarp-server:1.0.0rc2  # a pre-release, only by exact name
+ghcr.io/fcrespo07/outwarp-server:main      # development: every push to main
 ```
+
+`latest` only moves when a **stable** release is published; pre-releases
+(release candidates) and `main` never touch it. Compose uses `latest` unless
+you set `OUTWARP_IMAGE_TAG` in `.env`.
 
 Multi-arch: `linux/amd64` + `linux/arm64` (Raspberry Pi 5 included).
 
@@ -299,11 +305,13 @@ traffic history (`traffic.sqlite`, 7 days of one-a-minute samples) and
 
 | Trigger | Tags pushed |
 |---|---|
-| push to `main` | `main`, `latest`, `sha-<short>` |
-| git tag `v0.5.5` | `0.5.5`, `0.5`, `sha-<short>` |
-| any | the SHA tag is always pushed |
+| push to `main` | `main`, `sha-<short>` |
+| stable tag `v0.20.2` | `0.20.2`, `0.20`, `latest`, `sha-<short>` |
+| pre-release tag `v1.0.0rc2` | `1.0.0rc2`, `sha-<short>` (never `latest`) |
 
-For production prefer a pinned `0.5.5` tag and an explicit
+A stable tag is exactly `vMAJOR.MINOR.PATCH`; anything else is a pre-release.
+
+For production prefer a pinned tag such as `0.20.2` and an explicit
 `imagePullPolicy: IfNotPresent`. The bundled k8s manifests use `:main` +
 `imagePullPolicy: Always` because they're aimed at a homelab where rolling
 on every push is the point.
@@ -315,7 +323,7 @@ on every push is the point.
 | Symptom | Likely cause |
 |---|---|
 | `outwarp-server init` exits with "OUTWARP_ENDPOINT is required" | ConfigMap not applied or env var typo. |
-| Pod stuck `CrashLoopBackOff` and `wg-quick up wg0` logs `sysctl: not found` | Old image — `procps` was added in 0.5.5. Re-pull `:latest` / use `:0.5.5+`. |
+| Pod stuck `CrashLoopBackOff` and `wg-quick up wg0` logs `sysctl: not found` | Old image — `procps` was added in 0.5.5. Re-pull `:latest` / use `:0.5.5` or newer. |
 | Client connects via WSS but gets no IP / handshake never completes | `OUTWARP_SUBNET` clashes with the client's LAN, OR `NET_ADMIN` capability missing. |
 | Clients connect but cannot reach the internet | IP forwarding disabled on the host (`sysctl net.ipv4.ip_forward`) or NAT/MASQUERADE rule missing — `outwarp-server doctor` will tell you which. |
 | `exec format error` on Raspberry Pi | Image was pulled as `amd64`. Confirm with `docker image inspect` and re-pull on the Pi so it picks the `arm64` manifest. |
