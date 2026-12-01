@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Container image tags**: `ghcr.io/…/outwarp-server:latest` is now the newest *stable* release only. Pushes to `main` publish `main` (not `latest`), and pre-releases such as `1.0.0rc2` publish just their own version tag. `deploy/docker/compose.yml` keeps defaulting to `latest`, which now means the last stable release. The Kubernetes manifests still use `:main`.
+
 ## [1.0.0rc2] — 2026-11-27
 
 Second release candidate. **Use it instead of 1.0.0rc1**: the rc1 Windows installers crashed at start (`No module named 'outwarp.locales'`, see Fixed). Same frozen contracts as rc1.

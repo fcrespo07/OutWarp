@@ -34,17 +34,36 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # `latest` is the newest *stable* release, nothing else. Pushes to main
+      # get `main`; pre-releases (v1.0.0rc1, v1.0.0-rc.1, ...) get only their
+      # own version tag. A stable tag is exactly vMAJOR.MINOR.PATCH.
+      - name: Classify the ref
+        id: ref
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" = tag ] && printf '%s' "$REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "stable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "stable=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Compute tags
         id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5.10.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          # Regex matches instead of type=semver: tags such as v1.0.0rc1 are
+          # not valid semver and must still get their own version tag.
           tags: |
             type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
             type=sha,format=short
-            type=raw,value=latest,enable={{is_default_branch}}
+            type=match,pattern=^v(.+)$,group=1
+            type=match,pattern=^v(\d+\.\d+)\.\d+$,group=1,enable=${{ steps.ref.outputs.stable == 'true' }}
+            type=raw,value=latest,enable=${{ steps.ref.outputs.stable == 'true' }}
+          flavor: |
+            latest=false
 
       - name: Read pinned wstunnel version
         id: wstunnel
