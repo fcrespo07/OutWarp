@@ -79,6 +79,8 @@ class UiWatchdog:
                 return
             with self._lock:
                 self.reload("page never reported ready")
+        if self._stop.wait(self._wait) or self._is_ready():
+            return
         log.error("UI still not ready after %d reloads", self._attempts)
 
     def check_on_show(self) -> None:

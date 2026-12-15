@@ -57,3 +57,16 @@ def test_show_check_reloads_empty_page():
     wd.check_on_show()
     assert done.wait(5)
     assert w.loaded == ["u"]
+
+
+def test_boot_quiet_when_last_reload_works(caplog):
+    w = _Win()
+    calls = {"n": 0}
+
+    def ready():
+        calls["n"] += 1
+        return len(w.loaded) >= 3
+
+    UiWatchdog(w, "u", ready, attempts=3, wait=0.01)._boot()
+    assert w.loaded == ["u"] * 3
+    assert "still not ready" not in caplog.text
