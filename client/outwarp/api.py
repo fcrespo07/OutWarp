@@ -293,6 +293,13 @@ class Api:
     # Set by app.py: tells the user, once, that the app went to the tray.
     on_hidden_to_tray: Callable[[], None] | None = None
     _told_hidden = False
+    ui_is_ready = False
+
+    def ui_ready(self) -> bool:
+        """The page calls this once it has mounted; a window that never does
+        (blank after a boot-time start) is reloaded by ``UiWatchdog``."""
+        self.ui_is_ready = True
+        return True
 
     def hide_on_close(self) -> bool:
         """Whether closing the window should leave OutWarp running in the
