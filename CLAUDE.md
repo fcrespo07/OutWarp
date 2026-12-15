@@ -436,7 +436,7 @@ Speed test de referencia: Download 34.76 Mbps / Upload 24.16 Mbps. Ajustes ya en
 1. **Connection pooling**: `--connection-min-idle 3` (`fallback.strategy_to_command`). Como WireGuard usa una sola sesión UDP, solo ahorra el handshake TLS al reconectar.
 2. **MTU por perfil** (576–1500, default 1380): referencia WG sobre TCP/TLS ≈ 1500 − 40 IP/TCP − 40 TLS − 8 WS − 4 wstunnel − 28 WG. El 1420 típico es para WG sobre UDP y aquí fragmenta.
 
-Revisado 2026-09-25: ningún ajuste perjudica la latencia. Posibles mejoras (no aplicadas): `bbr` + `fq` + `tcp_notsent_lowat` en el servidor Linux para la latencia con la línea cargada, y un escalón UDP directo cuando la red lo permite.
+Revisado 2026-09-25: ningún ajuste perjudica la latencia. Posibles mejoras (no aplicadas): `bbr` + `fq` + `tcp_notsent_lowat` en el servidor Linux para la latencia con la línea cargada, y un escalón UDP directo cuando la red lo permite. Plan 1.x (medir primero, `bbr`/`fq`, UDP directo, modo proxy/puertos sin WireGuard): `ROADMAP.md` → "Planned — performance and latency".
 
 ## UI (pywebview + React)
 

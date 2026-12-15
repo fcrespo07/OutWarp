@@ -211,6 +211,36 @@ and the GUI). An opt-in `/metrics` text endpoint would let Grafana scrape them.
 Deferred because it adds a listening socket = extra attack surface to design
 carefully (bind address, auth).
 
+## Planned — performance and latency (1.x, after 1.0.0)
+
+Nothing here blocks 1.0 and nothing here changes the frozen contract. Context:
+the tunnel carries WireGuard (UDP) inside a WebSocket over TCP/TLS, so latency
+at rest is close to the network's, and the visible cost shows up under load or
+packet loss (TCP inside TCP, bufferbloat). Reference measurements so far: 31 ms
+average network latency over RDP and Sunshine/Moonlight, 34.8 / 24.2 Mbps.
+
+- **Measure first.** A small script that records round-trip time at rest and
+  with the line saturated (download and upload), with and without the tunnel,
+  against a real server. Everything below is judged against that baseline;
+  without it the gains are estimates.
+- **`fq` + `bbr` + `tcp_notsent_lowat` on the Linux server**, only if the
+  loaded-line measurement shows bufferbloat. Server-side sysctl, no protocol or
+  `.owcfg` change; could be a `doctor` check and a wizard step. On the k3s
+  deployment (`hostNetwork`) the sysctls have to be applied on the node.
+- **Direct UDP as a first rung.** Try plain WireGuard over UDP when the network
+  lets it out and fall back to wstunnel as today. Removes TCP-in-TCP, but only
+  helps on open networks (it does not pass a UDP block). Changes the fallback
+  ladder, so it needs its own design.
+- **"Proxy / ports" mode (no WireGuard).** An extra mode next to the VPN one:
+  wstunnel as a SOCKS5 proxy or fixed port forwards (e.g. RDP). Pros: each
+  connection rides a single TCP stream, no TCP over TCP. Cons: only apps that
+  accept a proxy or fixed ports, no ping or transparent access to the whole
+  network, UDP traffic (Sunshine video) still rides TCP, and security drops to
+  TLS plus the wstunnel path secret instead of WireGuard's keys. The VPN mode
+  stays.
+- **Review the wstunnel options** (TCP nodelay, buffer sizes, header handling)
+  against the pinned version; expected gain small, not checked yet.
+
 ## Planned — security follow-ups
 
 ### Retire the unsigned-manifest fallback
