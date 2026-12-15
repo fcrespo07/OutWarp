@@ -23,6 +23,7 @@ from outwarp.ownership import (
     service_is_active,
 )
 from outwarp.settings import load_settings
+from outwarp.ui_watchdog import UiWatchdog
 
 log = logging.getLogger(__name__)
 
@@ -328,12 +329,16 @@ def main() -> int:
         api.bind_window(window)
         _stage("api bound to window")
 
+        watchdog = UiWatchdog(window, _resolve_ui_path(), lambda: api.ui_is_ready)
+
         def _show_window() -> None:
             try:
                 window.show()
                 window.restore()
             except Exception:
                 log.exception("could not show window from tray")
+                return
+            watchdog.check_on_show()
 
         quit_done = threading.Event()
         quit_finished = threading.Event()
@@ -348,6 +353,7 @@ def main() -> int:
             quit_done.set()
             try:
                 log.info("Shutting down OutWarp client")
+                watchdog.stop()
                 api.shutdown()
                 tray.stop()
                 with contextlib.suppress(Exception):
@@ -412,6 +418,7 @@ def main() -> int:
         _install_signal_quit(_on_quit)
         listen_for_show_requests(_show_window)
         tray.run()
+        watchdog.start()
         _stage("tray running — about to hand off to webview.start()")
         webview.start(gui="edgechromium" if sys.platform == "win32" else None)
 

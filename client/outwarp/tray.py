@@ -249,6 +249,10 @@ class TrayApp:
         vanished looked like OutWarp had quit."""
         title, body = self._t("hidden_title"), self._t("hidden_body")
         if sys.platform == "win32" and self._icon is not None:
+            from outwarp.tray_win import notify_with_state_icon
+
+            if notify_with_state_icon(self._icon, body, title):
+                return
             try:
                 self._icon.notify(body, title)
                 return
@@ -294,6 +298,10 @@ class TrayApp:
             title=self._tooltip(initial_state),
             menu=menu,
         )
+        if sys.platform == "win32":
+            from outwarp.tray_win import install_menu_fix
+
+            install_menu_fix(self._icon)
         try:
             self._icon.run_detached()
         except Exception as exc:

@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - README: screenshots of the client and the server panel, a comparison with WireGuard/wg-easy, Tailscale/Headscale/NetBird, Amnezia and a hand-made wstunnel setup, a short license summary, and the mobile and IPv4 limitations.
 - New guides: `docs/FAQ.md` (license, privacy, DNS filters), `docs/BACKUP.md` (what to back up, restore, moving the server) and `docs/REVERSE-PROXY.md` (existing Caddy, plus untested nginx, Traefik and Nginx Proxy Manager snippets).
 
+### Fixed
+- **Windows: blank window after starting with the system** (B-053). The page now reports when it has mounted; if it never does, or the window is opened with an empty page, it is reloaded.
+- **Windows: notification icon** (B-054). The "OutWarp keeps running in the background" notification now shows the tray icon with the current state dot.
+- **Windows: tray menu hidden behind the taskbar** (B-055). The menu is anchored to the work area, so the last entry is always clickable.
+
 ### Changed
 - **Container image tags**: `ghcr.io/…/outwarp-server:latest` is now the newest *stable* release only. Pushes to `main` publish `main` (not `latest`), and pre-releases such as `1.0.0rc2` publish just their own version tag. `deploy/docker/compose.yml` keeps defaulting to `latest`, which now means the last stable release. The Kubernetes manifests still use `:main`.
 

@@ -195,6 +195,7 @@ function App() {
         if (wc) { setCaps(wc); setMaximized(!!wc.maximized); }
         if (ig) setIntegrity(ig);
         setReady(true);
+        try { a.ui_ready?.(); } catch (_) {}
       } catch (e) {
         try { a?.report_ui_error?.(`bootstrap failed: ${(e && (e.stack || e.message)) || e}`); } catch (_) {}
         setBootError(String((e && e.message) || e));

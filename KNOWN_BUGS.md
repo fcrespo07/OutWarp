@@ -13,6 +13,21 @@ Leyenda de estado:
 
 ## Resueltos
 
+### ✅ B-055 — Windows: el menú de la bandeja queda tapado por la barra de tareas
+**Síntomas:** Reportado por el autor (2026-12-15). A veces, al hacer clic derecho en el icono de la bandeja, la última opción del menú queda debajo de la barra de tareas y no se puede pulsar.
+**Causa raíz:** pystray ancla el menú (`TPM_BOTTOMALIGN`) a la posición exacta del cursor, que está sobre la barra de tareas, fuera del área de trabajo.
+**Fix:** `tray_win.install_menu_fix` sustituye el manejador de clic derecho y limita el ancla al área de trabajo del monitor (`clamp_to_work_area`). Si los internos de pystray no son los esperados, se queda el comportamiento original. Pendiente 👤: probarlo en Windows real (barra abajo, arriba, a un lado, varios monitores).
+
+### ✅ B-054 — Windows: el icono de la notificación «sigue en segundo plano» no refleja el estado
+**Síntomas:** Reportado por el autor (2026-12-15). El icono de la notificación es el del ejecutable, sin el punto de estado que sí lleva el de la bandeja.
+**Causa raíz:** `Icon.notify` de pystray no pasa `hBalloonIcon`, así que Windows usa el icono estático de la aplicación.
+**Fix:** `tray_win.notify_with_state_icon` envía la notificación con `NIIF_USER` y el icono actual de la bandeja. Si falla, cae a `Icon.notify`. Pendiente 👤: verlo en Windows real.
+
+### ✅ B-053 — Windows: la ventana sale en blanco al arrancar con el sistema
+**Síntomas:** Reportado por el autor (2026-12-15): las dos últimas veces que inició Windows, la ventana se veía toda en blanco.
+**Causa raíz (hipótesis, sin reproducir en Windows):** con el arranque oculto en el inicio de sesión, WebView2 puede quedarse con una página sin cargar o sin pintar, y nada lo detectaba.
+**Fix:** la página avisa a Python (`Api.ui_ready`) cuando monta; `UiWatchdog` recarga la página (hasta 3 veces, cada 12 s) si no avisa, y al abrir la ventana desde la bandeja la recarga si el DOM está vacío. El log dice `UI looks blank (...)` cuando actúa. Pendiente 👤: si vuelve a pasar, mirar `outwarp.log` por esa línea.
+
 ### ✅ B-052 — Windows: «Iniciar al arrancar Windows» no arrancaba nada (cliente y servidor)
 **Síntomas:** Hallazgo de la revisión de UX en Windows (2026-11-27), por lectura del código; sin reporte del autor. Ni las casillas «Iniciar OutWarp Client/Server al arrancar Windows» del instalador ni el ajuste «Iniciar al iniciar sesión» del cliente hacían que OutWarp arrancase al entrar en Windows.
 **Causa raíz:** `outwarp-gui.exe` y `outwarp-server-gui.exe` piden elevación en su manifiesto (`uac_admin=True`, B-027). Windows no lanza programas que requieren elevación desde la carpeta Inicio ni desde `HKCU\…\Run` al iniciar sesión: los salta sin aviso. El instalador ponía un acceso directo en la carpeta Inicio y el cliente escribía el valor `Run`. Además, las tareas `schtasks` de B-034 heredaban los valores por defecto del Programador de tareas: no arrancan con batería y se cortan a las 72 h.
