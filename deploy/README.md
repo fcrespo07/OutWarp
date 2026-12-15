@@ -307,7 +307,7 @@ traffic history (`traffic.sqlite`, 7 days of one-a-minute samples) and
 |---|---|
 | push to `main` | `main`, `sha-<short>` |
 | stable tag `v0.20.2` | `0.20.2`, `0.20`, `latest`, `sha-<short>` |
-| pre-release tag `v1.0.0rc3` | `1.0.0rc2`, `sha-<short>` (never `latest`) |
+| pre-release tag `v1.0.0rc3` | `1.0.0rc3`, `sha-<short>` (never `latest`) |
 
 A stable tag is exactly `vMAJOR.MINOR.PATCH`; anything else is a pre-release.
 
