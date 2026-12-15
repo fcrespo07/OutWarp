@@ -178,7 +178,7 @@ kubectl apply -k deploy/kubernetes/
 |---|---|
 | `latest` | The newest **stable** release. Never a release candidate, never `main`. |
 | `1.2.3` / `1.2` | An exact stable release / the newest patch of a stable minor. |
-| `1.0.0rc2` | A pre-release, available only by its exact name. |
+| `1.0.0rc3` | A pre-release, available only by its exact name. |
 | `main` | Development: rebuilt on every push to the main branch. |
 
 Use an exact version in production and update on your own schedule. The

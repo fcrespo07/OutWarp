@@ -46,7 +46,7 @@ The published image lives at:
 ghcr.io/fcrespo07/outwarp-server:latest    # newest stable release
 ghcr.io/fcrespo07/outwarp-server:0.20.2    # pinned to an exact release
 ghcr.io/fcrespo07/outwarp-server:0.20      # newest patch of a stable minor
-ghcr.io/fcrespo07/outwarp-server:1.0.0rc2  # a pre-release, only by exact name
+ghcr.io/fcrespo07/outwarp-server:1.0.0rc3  # a pre-release, only by exact name
 ghcr.io/fcrespo07/outwarp-server:main      # development: every push to main
 ```
 
@@ -307,7 +307,7 @@ traffic history (`traffic.sqlite`, 7 days of one-a-minute samples) and
 |---|---|
 | push to `main` | `main`, `sha-<short>` |
 | stable tag `v0.20.2` | `0.20.2`, `0.20`, `latest`, `sha-<short>` |
-| pre-release tag `v1.0.0rc2` | `1.0.0rc2`, `sha-<short>` (never `latest`) |
+| pre-release tag `v1.0.0rc3` | `1.0.0rc2`, `sha-<short>` (never `latest`) |
 
 A stable tag is exactly `vMAJOR.MINOR.PATCH`; anything else is a pre-release.
 
